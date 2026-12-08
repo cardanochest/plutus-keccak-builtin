@@ -41,7 +41,9 @@ Ryun1's "Keccak spike" on the plutus-ml-dsa-44 challenge proposal (improve.blue 
 
 From his permutation count (~99 per ML-DSA-44 verification), Keccak alone comes to about **23 times one transaction's memory, about 31 ADA**, before any NTT or arithmetic.
 
-Our own heavily optimized hand-written UPLC, measured with the challenge judge and the pinned PV11 mainnet cost model, reaches **0.157 ADA, 689M CPU and 1.85M memory per permutation**. Even combined with batching of independent SHAKE streams, ML-DSA-44's hashing alone is still about **2.6 times one transaction's memory limit**, at roughly 3.8 ADA. Optimizing the script further doesn't close the gap; it needs a builtin.
+Our own heavily optimized hand-written UPLC, measured with the challenge judge and the pinned PV11 mainnet cost model, reaches **0.115 ADA per permutation**.
+
+We have also built a complete ML-DSA-44 verifier in hand-written UPLC. Its reference model passes all 71 NIST ACVP ML-DSA-44 vectors, and on chain it accepts valid signatures and rejects tampered ones. It costs **about 6.23 ADA per verification (40.2B CPU, 57.8M memory)**, about 4 times one transaction's CPU limit and 3.5 times its memory limit. **SHAKE hashing is about 3.4 ADA of that, more than half**, even with batching of independent SHAKE streams. The NTT and other arithmetic make up the rest. Optimizing the script further doesn't close the gap; the hashing needs a builtin.
 
 Other chains hit the same wall. On Ethereum, Fireblocks had to build Keccak-f[1600] from ordinary opcodes for its ML-DSA verifier because the KECCAK256 opcode can't compute SHAKE, and EIP-8052 (Falcon precompile) notes that SHAKE256 is inefficient on the EVM because the permutation has no opcode.
 
@@ -117,7 +119,7 @@ From the reference implementation in this repository (`reference/keccak_f1600.py
 ### Implementation Plan
 
 - [ ] Benchmark the native permutation on the reference machine to set the CPU constant.
-- [x] In-script baselines measured (Ryun1's Aiken spike; our hand-written UPLC).
+- [x] In-script baselines measured (Ryun1's Aiken spike; our hand-written UPLC Keccak and full ML-DSA-44 verifier).
 - [ ] A reference SHAKE128/SHAKE256 library on top of the builtin (Plinth and Aiken).
 
 ## Copyright
