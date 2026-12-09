@@ -40,7 +40,7 @@ We built a complete FIPS 204 ML-DSA-44 verifier in hand-written UPLC (12.4 KB, u
 
 ### Falcon
 
-Our Falcon-512 verifier (https://github.com/cardanochest/plutus-falcon) costs about **0.56 ADA** and fits one transaction, but only because it uses EIP-8052's Keccak-PRNG hash-to-point on the existing `keccak_256` builtin. Standard Falcon hashes with SHAKE256: 9 more permutations, an estimated **~1.35 ADA** in total. A `keccak_f1600` builtin would bring the standard version down to about the variant's cost.
+Our Falcon-512 verifier (https://github.com/cardanochest/plutus-falcon) costs about **0.56 ADA** and fits one transaction, but only because it uses EIP-8052's Keccak-PRNG hash-to-point on the existing `keccak_256` builtin. Standard Falcon hashes with SHAKE256: 9 permutations, **~1.32 ADA measured** (same repo, `falcon512_shake256.uplc`). A `keccak_f1600` builtin would bring the standard version down to about the variant's cost.
 
 ## The proposal
 
