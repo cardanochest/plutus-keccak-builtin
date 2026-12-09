@@ -16,22 +16,23 @@ As of 8 December 2026 I found no CIP, open PR or Plutus issue proposing a SHAKE 
 | Source | Cost per permutation | Per transaction |
 |---|---|---|
 | Ryun1's Aiken spike, best variant (improve.blue #44) | 3.58M memory, 1.07B CPU, ~0.28 ADA | ~4.6 permutations |
-| Our hand-written UPLC (challenge judge, PV11 mainnet cost model) | 0.115 ADA (single stream) | not measured separately |
+| Our hand-written UPLC (challenge judge, PV11 mainnet cost model) | ~0.085 ADA (single stream) | not measured separately |
 
 ML-DSA-44 needs about 99 permutations per verification. Ryun1's estimate for Keccak alone is about 23 times a transaction's memory, about 31 ADA.
 
 ### A full ML-DSA-44 verifier, measured (8 Dec 2026)
 
-We built a complete FIPS 204 ML-DSA-44 verifier in hand-written UPLC. It accepts valid signatures and rejects tampered signatures and changed messages, and its reference model passes all 71 NIST ACVP ML-DSA-44 vectors.
+We built a complete FIPS 204 ML-DSA-44 verifier in hand-written UPLC (12.4 KB, under the 16 KB script cap). It's correct on 66 cases: valid signatures for messages from 0 to 1,000 bytes, one-bit signature and key flips, and all 30 NIST ACVP ML-DSA-44 sigVer vectors.
 
-| | Execution cost | Share |
+| | Execution cost (short message) | Share |
 |---|---|---|
-| **Whole verification** | **~6.23 ADA, 40.2B CPU, 57.8M memory** | |
-| SHAKE hashing (tr, ExpandA, c̃, SampleInBall, μ) | ~3.4 ADA | **~55%** |
-| NTT and other arithmetic | ~2.8 ADA | ~45% |
+| **Whole verification** | **~4.47 ADA, 31.1B CPU, 38.7M memory** | |
+| SHAKE hashing (tr, ExpandA, c̃, μ, SampleInBall) | ~2.3 ADA | **~50%** |
+| NTT and other arithmetic | ~2.2 ADA | ~50% |
 
-- That's about **4 times one transaction's CPU limit and 3.5 times its memory limit**, and the script is 25.7 KB, over the 16 KB cap.
-- **More than half the cost is Keccak.** A `keccak_f1600` builtin removes most of that half, and does the same for Falcon, ML-KEM and the SHAKE sets of SLH-DSA.
+- That's about **3.1 times one transaction's CPU limit and 2.3 times its memory limit**. Each extra 136 bytes of message adds one more permutation, about 0.085 ADA.
+- **Estimated with a native permutation:** about 2–2.5 ADA per verification, roughly half of today's cost (estimate, not measured).
+- **Half the cost is Keccak, and the permutation design has hit its floor.** A `keccak_f1600` builtin removes most of that half, and does the same for Falcon, ML-KEM and the SHAKE sets of SLH-DSA.
 - For scale, Ryun1 converts CIP-0206's 0.84 ms ML-DSA-44 benchmark to about 0.06 ADA for a whole-scheme builtin.
 
 ## The proposal

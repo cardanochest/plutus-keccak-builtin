@@ -41,9 +41,9 @@ Ryun1's "Keccak spike" on the plutus-ml-dsa-44 challenge proposal (improve.blue 
 
 From his permutation count (~99 per ML-DSA-44 verification), Keccak alone comes to about **23 times one transaction's memory, about 31 ADA**, before any NTT or arithmetic.
 
-Our own heavily optimized hand-written UPLC, measured with the challenge judge and the pinned PV11 mainnet cost model, reaches **0.115 ADA per permutation**.
+Our own heavily optimized hand-written UPLC, measured with the challenge judge and the pinned PV11 mainnet cost model, reaches **about 0.085 ADA per permutation**.
 
-We have also built a complete ML-DSA-44 verifier in hand-written UPLC. Its reference model passes all 71 NIST ACVP ML-DSA-44 vectors, and on chain it accepts valid signatures and rejects tampered ones. It costs **about 6.23 ADA per verification (40.2B CPU, 57.8M memory)**, about 4 times one transaction's CPU limit and 3.5 times its memory limit. **SHAKE hashing is about 3.4 ADA of that, more than half**, even with batching of independent SHAKE streams. The NTT and other arithmetic make up the rest. Optimizing the script further doesn't close the gap; the hashing needs a builtin.
+We have also built a complete ML-DSA-44 verifier in hand-written UPLC (12.4 KB, under the script size cap). It's correct on valid signatures, one-bit signature and key flips, and all 30 NIST ACVP ML-DSA-44 sigVer vectors. It costs **about 4.47 ADA per verification for short messages (31.1B CPU, 38.7M memory)**, about 3.1 times one transaction's CPU limit and 2.3 times its memory limit. **SHAKE hashing is about 2.3 ADA of that, half the total**, even with batching of independent SHAKE streams, and the permutation itself is at the floor of what the current builtins allow. The NTT and other arithmetic make up the rest. Optimizing the script further doesn't close the gap; the hashing needs a builtin. With `keccak_f1600`, we estimate a verification would fall to about 2–2.5 ADA (not measured).
 
 Other chains hit the same wall. On Ethereum, Fireblocks had to build Keccak-f[1600] from ordinary opcodes for its ML-DSA verifier because the KECCAK256 opcode can't compute SHAKE, and EIP-8052 (Falcon precompile) notes that SHAKE256 is inefficient on the EVM because the permutation has no opcode.
 
