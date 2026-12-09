@@ -23,7 +23,7 @@ Plutus already has `keccak_256` (CIP-0101) and `sha3_256`. Both return a fixed 3
 | Scheme | Use of Keccak | Permutations per verification (approx.) |
 |---|---|---|
 | ML-DSA-44 (FIPS 204) | SHAKE128 to expand the public matrix A, SHAKE256 for tr, mu, c̃ and SampleInBall | ~99 [^batch] |
-| FN-DSA-512 / Falcon (FIPS 206 draft) | SHAKE256 hash-to-point | a few |
+| FN-DSA-512 / Falcon (FIPS 206 draft) | SHAKE256 hash-to-point | 9 |
 | SLH-DSA-SHAKE-128s (FIPS 205) | SHAKE256 for every F, H and T call | thousands |
 | ML-KEM (FIPS 203) | SHAKE128/256, SHA3 | tens |
 
@@ -46,6 +46,8 @@ From his permutation count (~99 per ML-DSA-44 verification), Keccak alone comes 
 Our own heavily optimized hand-written UPLC, measured with the challenge judge and the pinned PV11 mainnet cost model, reaches **about 0.084 ADA per permutation (378M CPU, 0.99M memory), at most 16 permutations per transaction**. The program, test cases and the commands to reproduce this are in `measurements/keccak/`.
 
 We have also built a complete ML-DSA-44 verifier in hand-written UPLC (12.4 KB, under the script size cap). It's correct on valid signatures, one-bit signature and key flips, and all 30 NIST ACVP ML-DSA-44 sigVer vectors. It costs **about 4.47 ADA per verification for short messages (31.1B CPU, 38.7M memory)**, about 3.1 times one transaction's CPU limit and 2.3 times its memory limit. **SHAKE hashing is about 2.3 ADA of that, half the total**, even with batching of independent SHAKE streams, and the permutation itself is at the floor of what the current builtins allow. The NTT and other arithmetic make up the rest. Optimizing the script further doesn't close the gap; the hashing needs a builtin. With `keccak_f1600`, we estimate a verification would fall to about 2–2.5 ADA (not measured).
+
+Falcon shows the same split. Our Falcon-512 verifier (https://github.com/cardanochest/plutus-falcon) costs about 0.61 ADA and fits one transaction, but only because it uses the Keccak-PRNG hash-to-point of EIP-8052, which runs on the existing `keccak_256` builtin. Standard Falcon hashes with SHAKE256: 9 permutations, about 0.76 ADA more (estimated ~1.35 ADA in total). With `keccak_f1600` the standard version would cost about the same as the Keccak variant.
 
 Other chains hit the same wall. On Ethereum, Fireblocks had to build Keccak-f[1600] from ordinary opcodes for its ML-DSA verifier because the KECCAK256 opcode can't compute SHAKE, and EIP-8052 (Falcon precompile) notes that SHAKE256 is inefficient on the EVM because the permutation has no opcode.
 

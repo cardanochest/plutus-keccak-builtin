@@ -38,6 +38,10 @@ We built a complete FIPS 204 ML-DSA-44 verifier in hand-written UPLC (12.4 KB, u
 - **Half the cost is Keccak, and the permutation design has hit its floor.** A `keccak_f1600` builtin removes most of that half, and does the same for Falcon, ML-KEM and the SHAKE sets of SLH-DSA.
 - For scale, Ryun1 converts CIP-0206's 0.84 ms ML-DSA-44 benchmark to about 0.06 ADA for a whole-scheme builtin.
 
+### Falcon
+
+Our Falcon-512 verifier (https://github.com/cardanochest/plutus-falcon) costs about **0.61 ADA** and fits one transaction, but only because it uses EIP-8052's Keccak-PRNG hash-to-point on the existing `keccak_256` builtin. Standard Falcon hashes with SHAKE256: 9 more permutations, an estimated **~1.35 ADA** in total. A `keccak_f1600` builtin would bring the standard version down to about the variant's cost.
+
 ## The proposal
 
 ```
