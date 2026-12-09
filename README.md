@@ -4,6 +4,7 @@
 
 - `CIP-draft.md`: the proposal, in CIP format.
 - `reference/keccak_f1600.py`: a reference permutation and sponge, checked against Python's `hashlib`, which also prints the test vectors. Run `python3 reference/keccak_f1600.py`.
+- `measurements/keccak/`: the hand-written UPLC permutation we measured, with test cases, judge results and the commands to reproduce the numbers.
 
 ## The gap
 
@@ -16,9 +17,11 @@ As of 8 December 2026 I found no CIP, open PR or Plutus issue proposing a SHAKE 
 | Source | Cost per permutation | Per transaction |
 |---|---|---|
 | Ryun1's Aiken spike, best variant (improve.blue #44) | 3.58M memory, 1.07B CPU, ~0.28 ADA | ~4.6 permutations |
-| Our hand-written UPLC (challenge judge, PV11 mainnet cost model) | ~0.085 ADA (single stream) | not measured separately |
+| Our hand-written UPLC (challenge judge, PV11 mainnet cost model) | 0.99M memory, 378M CPU, ~0.084 ADA | 16 permutations |
 
-ML-DSA-44 needs about 99 permutations per verification. Ryun1's estimate for Keccak alone is about 23 times a transaction's memory, about 31 ADA.
+Our measurement is reproducible: the program, test cases and commands are in `measurements/keccak/`.
+
+ML-DSA-44 needs about 99 permutations per verification when each SHAKE stream is hashed on its own. (Our verifier below needs 24, because it runs ExpandA's 16 independent SHAKE128 streams together, bit-interleaved, in 5 wide permutations that each cost about 1.5 single ones. That only works for independent streams: tr, μ and c̃ are sequential.) Ryun1's estimate for Keccak alone is about 23 times a transaction's memory, about 31 ADA.
 
 ### A full ML-DSA-44 verifier, measured (8 Dec 2026)
 
@@ -72,4 +75,4 @@ Everyone whose work this builds on or cites:
 
 ## License
 
-Documents CC-BY-4.0. Code Apache-2.0.
+Documents CC-BY-4.0 (`LICENSE-docs`). Code Apache-2.0 (`LICENSE`).

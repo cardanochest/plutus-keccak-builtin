@@ -22,10 +22,12 @@ Plutus already has `keccak_256` (CIP-0101) and `sha3_256`. Both return a fixed 3
 
 | Scheme | Use of Keccak | Permutations per verification (approx.) |
 |---|---|---|
-| ML-DSA-44 (FIPS 204) | SHAKE128 to expand the public matrix A, SHAKE256 for tr, mu, c̃ and SampleInBall | ~99 |
+| ML-DSA-44 (FIPS 204) | SHAKE128 to expand the public matrix A, SHAKE256 for tr, mu, c̃ and SampleInBall | ~99 [^batch] |
 | FN-DSA-512 / Falcon (FIPS 206 draft) | SHAKE256 hash-to-point | a few |
 | SLH-DSA-SHAKE-128s (FIPS 205) | SHAKE256 for every F, H and T call | thousands |
 | ML-KEM (FIPS 203) | SHAKE128/256, SHA3 | tens |
+
+[^batch]: Counting each SHAKE stream on its own. Our ML-DSA-44 verifier below runs only 24 permutations, because it computes the 16 SHAKE128 streams of ExpandA together, bit-interleaved, in 5 wide permutations. Each wide permutation costs about 1.5 times a single one, so batching helps but doesn't remove the cost, and it only works for independent streams: tr, mu and c̃ are sequential.
 
 Without a builtin, a script has to run the permutation out of the CIP-0122/0123 bitwise builtins, roughly a few thousand bytestring operations per permutation.
 
@@ -41,7 +43,7 @@ Ryun1's "Keccak spike" on the plutus-ml-dsa-44 challenge proposal (improve.blue 
 
 From his permutation count (~99 per ML-DSA-44 verification), Keccak alone comes to about **23 times one transaction's memory, about 31 ADA**, before any NTT or arithmetic.
 
-Our own heavily optimized hand-written UPLC, measured with the challenge judge and the pinned PV11 mainnet cost model, reaches **about 0.085 ADA per permutation**.
+Our own heavily optimized hand-written UPLC, measured with the challenge judge and the pinned PV11 mainnet cost model, reaches **about 0.084 ADA per permutation (378M CPU, 0.99M memory), at most 16 permutations per transaction**. The program, test cases and the commands to reproduce this are in `measurements/keccak/`.
 
 We have also built a complete ML-DSA-44 verifier in hand-written UPLC (12.4 KB, under the script size cap). It's correct on valid signatures, one-bit signature and key flips, and all 30 NIST ACVP ML-DSA-44 sigVer vectors. It costs **about 4.47 ADA per verification for short messages (31.1B CPU, 38.7M memory)**, about 3.1 times one transaction's CPU limit and 2.3 times its memory limit. **SHAKE hashing is about 2.3 ADA of that, half the total**, even with batching of independent SHAKE streams, and the permutation itself is at the floor of what the current builtins allow. The NTT and other arithmetic make up the rest. Optimizing the script further doesn't close the gap; the hashing needs a builtin. With `keccak_f1600`, we estimate a verification would fall to about 2–2.5 ADA (not measured).
 
